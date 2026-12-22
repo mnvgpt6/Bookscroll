@@ -1,0 +1,7 @@
+# Books you add are for your own use: keep them, and anything made from them, out of the repository
+/books/*
+!/books/guide/
+/ocr/
+/private/
+*.pdf
+__pycache__/

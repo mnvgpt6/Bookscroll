@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Book Reels</title>
+<style>
+:root{--bg:#f5f7f9;--ink:#171b22;--soft:#59616e;--line:#d5dae1;--panel:#fff;--hl:#ffd95e;--hlink:#171b22;--good:#17663b;--bad:#a52b2b;
+  --ui:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--read:Charter,"Iowan Old Style","Sitka Text",Cambria,Georgia,serif;--bar:calc(64px + env(safe-area-inset-bottom));--c:#234a8f}
+:root[data-theme=dark]{--bg:#12151b;--ink:#e6e9ee;--soft:#a0a8b5;--line:#2e3541;--panel:#1c212a;--good:#7fd3a0;--bad:#f09a9a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--ui);overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid #4c8dff;outline-offset:2px;border-radius:6px}
+#feed{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
+#feed::-webkit-scrollbar{display:none}
+.card{min-height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:center;padding:88px 26px calc(var(--bar) + 20px)}
+.card>*{width:100%;max-width:560px;margin-inline:auto}
+.card p{margin-block:0}
+.txt{font-family:var(--read);line-height:1.5;text-wrap:pretty;overflow-wrap:anywhere}
+.txt p+p{margin-top:.8em}
+.txt .sub{font-family:var(--ui);font-weight:700;font-size:.92em;line-height:1.3}
+.txt.quote{border-left:3px solid var(--c);padding-left:18px}
+.hook{background:var(--c);color:#fff;justify-content:flex-end;padding-bottom:calc(var(--bar) + 44px)}
+.hook h2{font-size:clamp(30px,8.4vw,46px);line-height:1.12;letter-spacing:-.02em;font-weight:700;margin:0 auto 22px;text-wrap:balance}
+.hook .meta{font-size:15px;line-height:1.45;opacity:.95}
+.hook .btn{margin-top:26px;background:#fff;color:#171b22;border-color:#fff}
+.btn{display:block;width:100%;padding:14px 18px;border:1.5px solid var(--line);border-radius:12px;font-weight:600;text-align:left;font-size:17px;line-height:1.3}
+.btn.main{background:var(--c);border-color:var(--c);color:#fff}
+.btn+.btn{margin-top:10px}
+.big{font-size:26px;line-height:1.25;letter-spacing:-.01em;font-weight:700;margin:0 auto 20px;text-wrap:balance}
+.small{font-size:15px;color:var(--soft);line-height:1.5}
+.card .small{margin-bottom:12px}
+.opt.right{border-color:var(--good);color:var(--good)}
+.opt.wrong{border-color:var(--bad);color:var(--bad)}
+.opt[disabled]{cursor:default}
+.why{margin-top:18px!important;min-height:4.5em;line-height:1.5}
+.fig img{width:100%;max-height:calc(100dvh - 250px);object-fit:contain;background:#fff;border-radius:8px;display:block}
+#top{position:fixed;inset:0 0 auto;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 20px 8px;pointer-events:none;background:var(--bg)}
+#top>*{max-width:600px;margin-inline:auto}
+#segs{display:flex;gap:3px;height:4px}
+#segs i{flex:1;background:var(--line);border-radius:2px}
+#segs i.f{background:var(--c)}
+#where{display:flex;justify-content:space-between;gap:16px;font-size:13px;color:var(--soft);margin-top:8px}
+#where span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#where span:last-child{flex:none}
+body.onhook #top{background:var(--c)}
+body.onhook #where{color:#fff}
+body.onhook #segs i{background:#ffffff55}body.onhook #segs i.f{background:#fff}
+#nav{position:fixed;inset:auto 0 0;z-index:6;background:var(--panel);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+#nav div{display:flex;max-width:600px;margin:auto}
+#nav button{flex:1;font-size:12px;font-weight:600;color:var(--soft);min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#nav button[aria-current=page]{color:var(--ink)}#nav button[aria-current=page] svg{stroke-width:2.6}#nav button:disabled{opacity:.4;cursor:default}
+#sheet{width:min(600px,100%);max-width:none;height:min(86dvh,900px);max-height:none;margin:auto auto 0;border:0;border-radius:18px 18px 0 0;background:var(--panel);color:var(--ink);padding:0 20px 30px;overflow-y:auto}
+#sheet:focus{outline:none}
+#sheet.page{position:fixed;inset:0 0 calc(var(--bar) + 1px);width:100%;height:auto;margin:0;border-radius:0;z-index:5;background:var(--bg);padding:env(safe-area-inset-top) max(20px,calc(50% - 280px)) 24px}
+#sheet.page header{background:var(--bg);z-index:1}#sheet.page .shelf{background:var(--panel)}#sheet.page #find{background:var(--panel)}
+#sheet::backdrop{background:#0008}
+#sheet header{position:sticky;top:0;background:var(--panel);display:flex;justify-content:space-between;align-items:center;padding:12px 0}
+#sheet h2{font-size:20px;margin:0}#sheet h3{font-size:15px;margin:22px 0 8px}
+.row{display:flex;gap:8px}.row button{flex:1;border:1.5px solid var(--line);border-radius:10px;font-size:15px}
+.row button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
+details{border-top:1px solid var(--line)}summary{padding:13px 0;cursor:pointer;font-weight:600;line-height:1.35}
+.toc{display:flex;width:100%;justify-content:space-between;gap:14px;text-align:left;padding:10px 0 10px 14px;font-size:15px;line-height:1.35}
+.toc span:last-child{color:var(--soft);flex:none;font-size:13px}
+.toc:disabled{color:var(--soft);cursor:default}
+.toc.now{font-weight:700}
+[data-theme=dark] body:not(.onhook) #segs i.f{background:color-mix(in srgb,var(--c) 45%,#fff)}
+.zoom{display:block;width:100%;padding:0;overflow:auto;max-height:calc(100dvh - 220px);border-radius:8px}
+.fig .zoom.in img{width:230%;max-width:none;max-height:none}
+.art{display:block;flex:1 1 180px;min-height:0;max-height:320px;font-family:var(--ui)}
+.hook .art{margin-bottom:26px}
+.card.art-card{background:var(--c);color:#fff}
+.art-card .art{flex:0 1 auto;max-height:52dvh;height:auto}
+.art-card .cap{font-size:21px;line-height:1.4;font-weight:600;margin-top:30px;text-wrap:balance}
+.mv,.fall{transform-box:fill-box;transform-origin:center}.fall{transform-origin:bottom}
+.fi{opacity:0}.dr path{stroke-dasharray:1;stroke-dashoffset:1}
+.spin{transform-origin:0 0}
+.on .play .mv{animation:mv var(--s) var(--d) cubic-bezier(.5,0,.2,1) both}
+.on .play .fi{animation:fi var(--s) var(--d) both}
+.on .play .fo{animation:fo var(--s) var(--d) both}
+.on .play .fall{animation:fall var(--s) var(--d) ease-in both}
+.on .play .dr path{animation:dr var(--s) var(--d) ease-in-out both}
+.on .play .spin{animation:mv var(--s) linear infinite}
+.on .play .sw{animation:sw var(--s) ease-in-out infinite alternate}
+@keyframes mv{from{transform:none}to{transform:var(--t)}}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes fo{from{opacity:1}to{opacity:0}}
+@keyframes fall{to{transform:scaleY(.06)}}
+@keyframes dr{to{stroke-dashoffset:0}}
+@keyframes sw{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
+@media(max-height:720px){.art{flex-basis:90px}.hook{padding-top:60px;padding-bottom:calc(var(--bar) + 18px)}.hook h2{font-size:27px;margin-bottom:12px}.hook .art{margin-bottom:14px}.hook .btn{margin-top:14px}}
+@media(prefers-reduced-motion:reduce){.on .play :is(.mv,.fi,.fo,.fall,.dr path){animation-duration:.01s;animation-delay:0s}.on .play :is(.spin,.sw){animation:none}}
+.pause{display:inline-block;align-self:flex-start;width:auto!important;margin:0 0 auto!important;background:#ffffff26;border-radius:99px;padding:8px 14px;font-size:14px;font-weight:600}
+.hint{position:absolute;left:0;right:0;bottom:calc(var(--bar) + 4px);text-align:center;font-size:14px;font-weight:600;opacity:.9;display:flex;flex-direction:column;align-items:center}
+.hint span{font-size:26px;line-height:1;animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(-7px)}}
+.card{position:relative}
+.card:has(.hint){padding-bottom:calc(var(--bar) + 84px)}
+.shelf{display:flex;gap:16px;align-items:center;width:100%;text-align:left;padding:14px;border:1.5px solid var(--line);border-radius:14px;margin-top:6px}
+.cover{flex:none;width:78px;height:112px;border-radius:4px 8px 8px 4px;background:var(--c);color:#fff;padding:10px 8px;font-size:11px;font-weight:700;line-height:1.25;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 5px 0 #0003}
+.cover small{font-weight:500;opacity:.9}
+.shelf b{display:block;font-size:17px;line-height:1.3}
+.shelf .small{margin:4px 0 10px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--c)}
+[data-theme=dark] .bar i{background:color-mix(in srgb,var(--c) 45%,#fff)}
+.shelf+.shelf{margin-top:10px}.shelf .cover{width:72px;height:100px;font-size:7.8px;padding:8px 2px 8px 9px;overflow:hidden;hyphens:auto;overflow-wrap:break-word}.shelf .cover span{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.shelf .info{flex:1;min-width:0}.shelf .info span{display:block}
+#find{width:100%;font:inherit;font-size:16px;min-height:46px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin-bottom:4px}
+#toast{position:fixed;left:50%;bottom:calc(var(--bar) + 14px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:88vw}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="top"><div id="segs" aria-hidden="true"></div><div id="where"><span></span><span></span></div></div>
+<main id="feed" tabindex="-1"></main>
+<nav id="nav"><div>
+  <button id="bBooks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6.5V20C8.5 18 5.5 18 3 19ZM21 5.5C18.5 4.5 15.5 4.5 12 6.5V20C15.5 18 18.5 18 21 19Z"/></svg><span>Books</span></button><button id="bExplore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3Z"/></svg><span>Explore</span></button><button id="bMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Contents</span></button>
+</div></nav>
+<dialog id="sheet" tabindex="-1" aria-label="Contents and settings"></dialog>
+<div id="toast" role="status"></div>
+<script id="shelf" type="application/json">/*SHELF*/</script>
+<script>
+/*ART*/
+const SHELF=JSON.parse(document.getElementById('shelf').textContent),$=s=>document.querySelector(s),feed=$('#feed');
+let B=null,S=[],KEY=''; // the open book, its scenes, and where its progress is kept
+const COL=['#234a8f','#0f6157','#8c2f4b','#7a4a0c','#5a3d99','#1f5f7a','#3f6420','#9a3a1f','#7b2f7d','#3d4657'];
+const APP='bookreels:app',read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const old=read('bookreels:miller')||{}; // settings used to live with the first book
+const app=Object.assign({book:old.t?'miller':'',size:old.size||'auto',theme:old.theme||'',hinted:old.hinted||0},read(APP)||{});
+let st={};
+const save=()=>{if(KEY)write(KEY,st);write(APP,app)};
+const color=id=>COL[SHELF.findIndex(b=>b.id===id)%COL.length];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wc=s=>s.split(/\s+/).length, sceneWords=s=>s.ps.reduce((a,p)=>a+(p.s||[]).reduce((x,y)=>x+wc(y),0),0);
+const mins=w=>Math.max(1,Math.round(w/220));
+const name=s=>(s.t==='Opening'?B.chapters[s.c].title:s.t)+(s.n>1?` (${s.i} of ${s.n})`:'');
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+let spot=null,cur=-1,cards=[],at=0,run=0;
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1900)}
+function theme(){document.documentElement.dataset.theme=app.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+
+// --- split a scene into beats; beats lengthen as you finish scenes in one sitting
+function target(){return {auto:Math.min(110,42+run*12),short:42,medium:75,long:100}[app.size]}
+function beats(sc){
+  const T=target(),out=[];let hold=[];
+  sc.ps.forEach((p,pi)=>{
+    if(p.k==='fig'){out.push({type:'fig',pg:p.pg});return}
+    let g=[],n=0;const groups=[];
+    p.s.forEach((s,si)=>{const w=wc(s);if(g.length&&n+w>T*1.25||n>=T){groups.push(g);g=[];n=0}g.push(si);n+=w});
+    if(g.length)groups.push(g);
+    if(groups.length>1&&groups.at(-1).reduce((a,i)=>a+wc(p.s[i]),0)<14){const l=groups.pop();groups.at(-1).push(...l)}
+    groups.forEach(g=>{
+      const part={p:pi,k:p.k,a:g[0],n:g.length,text:g.map(i=>p.s[i]).join(' ')};
+      hold.push(part);
+      if(part.k!=='h'&&(wc(part.text)>=14||part.k==='quote')){out.push({type:'text',parts:hold});hold=[]}
+    });
+  });
+  if(hold.length){const l=out.filter(c=>c.type==='text').at(-1);l?l.parts.push(...hold):out.push({type:'text',parts:hold})}
+  return out;
+}
+function textHTML(c){
+  const n=c.parts.reduce((a,p)=>a+wc(p.text),0),fs=n<35?27:n<60?24:n<90?21:n<130?19:17.5;
+  return `<div class="txt ${c.parts.every(p=>p.k==='quote')?'quote':''}" style="font-size:${fs}px">`+c.parts.map(p=>{
+    const talk=(p.text.match(/ — /g)||[]).length>=4,ws=p.text.split(' '),caps=w=>/^[“"(]?[A-Z][A-Z’'.,)-]+$|^[A-Z]\.$/.test(w);
+    // epigraph credits (— NAME IN CAPITALS) go on their own line
+    const credit=i=>p.k==='quote'&&(ws[i]==='—'&&caps(ws[i+1]||'')||ws[i].length>1&&ws[i][0]==='—'&&caps(ws[i].slice(1))),after=i=>{if(p.k!=='quote'||caps(ws[i]))return false;let k=i-1;while(k>=0&&caps(ws[k].replace(/^—/,''))&&ws[k]!=='—'&&ws[k][0]!=='—')k--;return k<i-1&&k>=0&&(ws[k]==='—'||ws[k][0]==='—')&&caps(ws[k].replace(/^—/,'')||'A')};
+    return (p.k==='h'?'<p class="sub">':'<p>')+ws.map((w,i)=>(i?(talk&&w==='—'||credit(i)?'<br>':after(i)?'<br><br>':' '):'')+esc(w)).join('')+'</p>'}).join('')+'</div>';
+}
+function quizCard(i,back){const q=S[i].q;return {type:'quiz',i,back,html:`<p class="small">${back?'You missed this one earlier':'Quick check'}</p><h2 class="big">${esc(q[0])}</h2><div>${q[1].map((o,k)=>`<button class="btn opt" data-k="${k}">${esc(o)}</button>`).join('')}</div><p class="why" role="status"></p>`}}
+
+// --- one endless feed: each scene's cards follow the last, in book order
+function sceneCards(i,gap){ // gap: this scene follows another in the feed, so mark the break
+  const s=S[i],out=[];
+  out.push({type:'hook',html:`${gap?'<p class="pause">Scene done. Good place to pause, or swipe on.</p>':''}${s.art?ART(s.art[0]):''}<h2>${esc(s.h||name(s))}</h2><p class="meta">${s.h?esc(name(s))+'<br>':''}${esc(/^(preface|introduction|foreword|summary|epilogue)/i.test(B.chapters[s.c].title)?B.chapters[s.c].title:`Chapter ${s.c+1}: ${B.chapters[s.c].title}`)} · ${mins(sceneWords(s))} min</p>`});
+  beats(s).forEach(c=>{c.html=c.type==='fig'?`<p class="small">Page ${c.pg} of the PDF, for its figure, table or box</p><button class="zoom" aria-label="Enlarge or shrink this page"><img alt="Page ${c.pg} of the book, showing a figure, table or box" loading="lazy" src="books/${B.id}/p${c.pg}.jpg"></button><p class="small" style="margin-top:10px">Tap the page to enlarge it</p>`:textHTML(c);out.push(c);
+    if(s.art&&c.type==='text'&&c.parts.some(q=>q.p===s.art[2]&&q.a<=s.art[3]&&s.art[3]<q.a+q.n))out.push({type:'art-card',html:ART(s.art[0],true,s.art[1])+`<p class="cap">${esc(s.art[1])}</p>`})});
+  if(s.q)out.push(quizCard(i));
+  const m=st.miss.find(x=>x<i);if(m!=null)out.push(quizCard(m,true));
+  if(i===S.length-1)out.push({type:'end',html:`<h2 class="big">That's the whole book. Well read.</h2>`});
+  out.forEach(c=>c.sc=i);return out;
+}
+function openScene(i,pos){
+  cards=sceneCards(i);
+  let start=0;
+  if(pos){
+    start=cards.findIndex(c=>c.type==='text'&&c.parts.some((p,k)=>p.p===pos.p&&p.a<=pos.a&&!c.parts.slice(k+1).some(q=>q.p===pos.p&&q.a<=pos.a))&&!later(c,pos));
+    if(start<0)start=0;
+    if(pos.away){
+      const prev=S[i-1],r=prev&&prev.c===S[i].c&&st.done[i-1]&&prev.r;
+      let last='';if(!r&&start>1){const t=cards.slice(0,start).filter(c=>c.type==='text').at(-1);if(t)last=t.parts.at(-1).text}
+      if(r||last){cards.splice(start,0,{type:'recap',sc:i,html:`<p class="small">${r?'Previously':'Where you left off, in '+esc(name(S[i]))}</p><p class="${r?'big':'txt'}" style="${r?'':'font-size:20px'}">${esc(r||last)}</p>`})}
+    }
+  }
+  function later(c,pos){const n=cards.slice(cards.indexOf(c)+1).find(x=>x.type==='text');return n&&n.parts[0].p===pos.p&&n.parts[0].a<=pos.a}
+  draw(start);
+}
+// --- reading order: front() is the first unfinished scene; Contents can't jump past it
+const front=()=>{const i=S.findIndex((s,k)=>!st.done[k]);return i<0?S.length-1:i};
+const open_=i=>i<=front()||!!st.done[i];
+const html=(c,k)=>`<section class="card ${c.type}" data-n="${k}">${c.html}${k===0&&!app.hinted?'<p class="hint" aria-hidden="true"><span>⌃</span>Swipe up to read</p>':''}</section>`;
+function draw(start){feed.innerHTML=cards.map(html).join('');fit(feed.children);go(start,true);here(start)}
+function more(){const last=cards.at(-1).sc;if(last>=S.length-1)return;const add=sceneCards(last+1,true),k0=cards.length;cards.push(...add);
+  feed.insertAdjacentHTML('beforeend',add.map((c,k)=>html(c,k0+k)).join(''));fit([...feed.children].slice(k0))}
+// shrink text that would spill past one screen, down to a readable floor
+function fit(els){[...els].filter(e=>e.offsetHeight>innerHeight+1&&e.querySelector('.txt')).forEach(e=>{const t=e.querySelector('.txt');let f=parseFloat(t.style.fontSize);while(f>16&&e.offsetHeight>innerHeight+1){f-=.5;t.style.fontSize=f+'px'}})}
+function go(n,now){const e=feed.children[n];if(e)feed.scrollTo({top:e.offsetTop,behavior:now||still.matches?'instant':'smooth'})}
+function here(n){
+  at=n;const c=cards[n];if(!c)return;
+  if(c.sc!==cur){ // moved into a new scene: everything before it in the feed counts as read
+    const prev=cur;cur=c.sc;document.documentElement.style.setProperty('--c',(B.col||COL)[S[cur].c%(B.col||COL).length]);
+    if(prev<cur&&cards.some(x=>x.sc===prev)){for(let k=prev;k<cur;k++)if(cards.some(x=>x.sc===k)&&!st.done[k]){st.done[k]=1;run++}}
+  }
+  if(n>0&&!app.hinted){app.hinted=1;document.querySelectorAll('.hint').forEach(e=>e.remove())}
+  if(n>=cards.length-4)more();
+  document.body.classList.toggle('onhook',c.type==='hook'||c.type==='art-card');
+  const was=feed.querySelector('.card.on');if(was)was.classList.remove('on');feed.children[n].classList.add('on');
+  const mine=cards.map((x,k)=>x.sc===cur?k:-1).filter(k=>k>=0);
+  $('#segs').innerHTML=mine.map(k=>`<i class="${k<=n?'f':''}"></i>`).join('');
+  const left=mine.filter(k=>k>=n&&cards[k].type==='text').reduce((a,k)=>a+cards[k].parts.reduce((b,p)=>b+wc(p.text),0),0),w=$('#where').children;
+  w[0].textContent=`Ch ${S[cur].c+1} · ${name(S[cur])}`;w[1].textContent=left?(left<110?'Under a minute left':mins(left)+' min left'):'';
+  if(c.type==='text')spot={i:cur,p:c.parts[0].p,a:c.parts[0].a};else if(c.type==='hook')spot={i:cur,p:0,a:0};
+  if(c.type==='end'&&!st.done[cur])st.done[cur]=1;
+  if(cur===front()&&spot&&spot.i===cur&&(c.type==='text'||c.type==='hook'))st.pos=spot; // rereading never moves your place
+  st.t=Date.now();save();
+}
+let sh;feed.addEventListener('scroll',()=>{clearTimeout(sh);sh=setTimeout(()=>{
+  const y=feed.scrollTop+innerHeight*.4,E=feed.children;let lo=0,hi=E.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(E[m].offsetTop<=y)lo=m;else hi=m-1}const n=lo;
+  if(n!==at)here(n)},90)});
+
+// --- actions
+feed.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.classList.contains('zoom')){b.classList.toggle('in');if(b.classList.contains('in')){b.scrollTop=b.scrollHeight/3}return}
+  if(b.dataset.k){const sec=b.closest('.card'),c=cards[+sec.dataset.n],q=S[c.i].q,k=+b.dataset.k,ok=k===q[2];
+    sec.querySelectorAll('.opt').forEach((o,j)=>{o.disabled=true;if(j===q[2])o.classList.add('right');else if(j===k)o.classList.add('wrong')});
+    sec.querySelector('.why').textContent=(ok?'Right. ':'Not quite. ')+q[3]+(ok?'':' This one will come back later.');
+    st.miss=st.miss.filter(x=>x!==c.i);if(!ok)st.miss.push(c.i);save()}
+});
+function resume(){cur=-1;const p=st.pos;if(!p||p.i!==front())return openScene(front());p.p||p.a?openScene(p.i,{...p,away:Date.now()-st.t>18e5}):openScene(p.i)}
+function reload(){const p=spot&&spot.i===cur?spot:null;openScene(cur,p&&(p.p||p.a)?p:null)}
+const D=$('#sheet');
+// --- Books: the shelf. Each book is its own file, loaded when opened, and keeps its own place
+const words=w=>{const h=w/220/60;return h<1?'Under an hour':`About ${Math.round(h)} hours`};
+const kept=b=>b.id===KEY.slice(10)?st:read('bookreels:'+b.id)||{};
+const begun=p=>!!(Object.keys(p.done||{}).length||p.pos&&(p.pos.i||p.pos.p||p.pos.a));
+const reading=b=>b.id===KEY.slice(10)||begun(kept(b)); // the open book, or any you have got past the first card of
+function shelfRow(b){const p=kept(b),done=Object.keys(p.done||{}).length,on=begun(p),pct=Math.round(done/b.n*100);
+  return `<button class="shelf" data-book="${b.id}" style="--c:${color(b.id)}"><span class="cover"><span>${esc(b.title)}</span></span><span class="info"><b>${esc(b.title)}</b><span class="small" style="margin:2px 0 0">${esc(b.author)}</span>
+    <span class="small" style="margin:6px 0 0">${on?(done&&pct<1?'Under 1':pct)+'% read':`${b.ch} chapters · ${words(b.w)}`}</span>${on?`<span class="bar" style="margin-top:8px"><i style="width:${Math.max(pct,2)}%"></i></span>`:''}</span></button>`}
+function found(q){q=q.trim().toLowerCase();
+  const hit=SHELF.filter(b=>(b.title+' '+b.author).toLowerCase().includes(q)),mine=q?hit.filter(reading):[],rest=hit.filter(b=>!reading(b));
+  return rest.map(shelfRow).join('')+(mine.length?`<h3>Already in your Books</h3>${mine.map(shelfRow).join('')}`:'')+(rest.length||mine.length?'':`<p class="small">${q?'No book matches that.':'You have started every book.'}</p>`)}
+function shut(){if(D.open)D.close();D.classList.remove('page');feed.inert=false;tabs('')}
+function tabs(on){for(const [b,k] of [['#bBooks','books'],['#bExplore','explore']])k===on?$(b).setAttribute('aria-current','page'):$(b).removeAttribute('aria-current');
+  $('#bMenu').disabled=!B}
+function page(k,title,body){shut();
+  D.innerHTML=`<header><h2>${title}</h2>${B?'<button data-x>Back to reading</button>':''}</header>${body}`;
+  D.setAttribute('aria-label',title);D.classList.add('page');feed.inert=true;tabs(k);D.show();D.scrollTop=0;D.focus()}
+function books(){const now=SHELF.filter(reading).sort((a,b)=>(kept(b).t||0)-(kept(a).t||0));
+  page('books','Books',now.length?now.map(shelfRow).join(''):'<p class="small">Books you start reading show up here.</p><button class="btn" data-explore>Explore books</button>')}
+function explore(){page('explore','Explore',`<input id="find" type="search" placeholder="Find a book or author" aria-label="Find a book or author"><div id="rows">${found('')}</div>`);
+  $('#find').oninput=e=>{$('#rows').innerHTML=found(e.target.value)}}
+const start=()=>SHELF.some(reading)?books():explore();
+const tab=(b,f)=>{$(b).onclick=()=>B&&$(b).hasAttribute('aria-current')?shut():f()}; // a second tap goes back to the book
+tab('#bBooks',books);tab('#bExplore',explore);
+function openBook(id){
+  if(B&&B.id===id)return shut();
+  if(KEY)save();const e=document.createElement('script');e.src=`books/${id}/book.js`;
+  e.onerror=()=>{e.remove();toast('Could not open this book. Keep the "books" folder next to this file.');if(!B)start()};e.onload=()=>e.remove();document.head.append(e)}
+function bookLoaded(d){B=d;S=d.scenes;KEY='bookreels:'+d.id;app.book=d.id;run=0;spot=null;
+  st=Object.assign({pos:null,done:{},miss:[],t:0},read(KEY)||{});document.title=d.title+' · Book Reels';shut();resume()}
+$('#bMenu').onclick=()=>{if(!B)return start();shut();menu();D.setAttribute('aria-label','Contents and settings');D.showModal();const n=D.querySelector('.now');if(n)n.scrollIntoView({block:'center'})};
+function menu(){
+  const seg=(k,o)=>`<div class="row">${o.map(([v,l])=>`<button data-set="${k}" data-v="${v}" aria-pressed="${app[k]===v}">${l}</button>`).join('')}</div>`;
+  D.innerHTML=`<header><h2>${esc(B.title)}</h2><button data-x>Close</button></header>
+  <h3>Card length</h3>${seg('size',[['auto','Grows'],['short','Short'],['medium','Medium'],['long','Long']])}
+  <h3>Theme</h3>${seg('theme',[['','System'],['light','Light'],['dark','Dark']])}
+  <h3>Chapters</h3><p class="small">${Object.keys(st.done).length} of ${S.length} scenes read. Later scenes open as you reach them.</p>${B.chapters.map((c,ci)=>`<details ${S[cur].c===ci?'open':''}><summary>${ci+1}. ${esc(c.title)}</summary>${S.map((s,i)=>s.c!==ci?'':`<button class="toc ${i===cur?'now':''}" data-go="${i}" ${open_(i)?'':'disabled'}><span>${esc(name(s))}</span><span>${st.done[i]?'Read':i===front()?'You are here':mins(sceneWords(s))+' min'}</span></button>`).join('')}</details>`).join('')}`;
+}
+D.addEventListener('click',e=>{if(e.target===D){if(!D.classList.contains('page'))shut();return}const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if('x'in d)shut();
+  else if('explore'in d)explore();
+  else if(d.book)openBook(d.book);
+  else if(d.set){app[d.set]=d.v;save();theme();if(d.set==='size')reload();const y=D.scrollTop;menu();D.scrollTop=y;D.querySelector(`[data-set="${d.set}"][data-v="${d.v}"]`).focus()}
+  else if(d.go){shut();cur=-1;openScene(+d.go)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&B&&D.classList.contains('page')&&!e.target.value)return shut();
+  if(!B||D.open||e.target.closest('button')&&(e.key===' '||e.key==='Enter'))return;
+  if(['ArrowDown','ArrowRight','PageDown',' ','j'].includes(e.key)){e.preventDefault();go(Math.min(at+1,cards.length-1))}
+  if(['ArrowUp','ArrowLeft','PageUp','k'].includes(e.key)){e.preventDefault();go(Math.max(at-1,0))}});
+let rz;addEventListener('resize',()=>{const k=at;clearTimeout(rz);rz=setTimeout(()=>{fit(feed.children);go(k,true)},120)});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+theme();app.book&&SHELF.some(b=>b.id===app.book)?openBook(app.book):start();
+</script>
+</body>
+</html>
